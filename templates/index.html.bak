@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="RuteKita - simulasi optimasi rute pengangkutan sampah Surabaya">
+  <title>RuteKita — Smart Waste Logistics</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="shell">
+  <header class="navbar">
+    <a class="brand" href="/"><span class="brand-mark">R</span><span>RUTEKITA<small>SMART WASTE LOGISTICS</small></span></a>
+    <span class="top-label">PROJECT DAA <i></i> KELOMPOK 5 SERANGKAI</span>
+  </header>
+
+  <section class="hero">
+    <div class="hero-copy">
+      <span class="eyebrow">DATA-DRIVEN URBAN SOLUTION</span>
+      <h1>Rute lebih cerdas.<br><span>Kota lebih bersih.</span></h1>
+      <p>Simulasi penjadwalan dan optimasi rute pengangkutan sampah untuk TPS di Kota Surabaya. Bandingkan tiga algoritma menggunakan dataset dan batasan operasional yang sama.</p>
+      <div class="hero-note"><span class="pulse"></span> SIMULASI BERBASIS DATA TPS SURABAYA</div>
+    </div>
+    <div class="hero-visual"><div class="visual-orbit orbit-one"></div><div class="visual-orbit orbit-two"></div><div class="visual-core">RK</div><div class="visual-caption"><b>SMART CITY</b><span>OPTIMIZATION SYSTEM</span></div><div class="visual-chip chip-a">190 TPS</div><div class="visual-chip chip-b">3 ALGORITMA</div></div>
+  </section>
+
+  {% if error %}<div class="alert"><b>Terjadi kesalahan</b><span>{{ error }}</span></div>{% endif %}
+
+  {% if stats %}
+  <section class="stats-grid">
+    <article class="stat-card"><span class="stat-icon">⌖</span><span class="stat-label">TPS dalam dataset</span><strong>{{ stats.jumlah_tps }}</strong><small>Lokasi terdaftar</small></article>
+    <article class="stat-card"><span class="stat-icon">◈</span><span class="stat-label">Total volume sampah</span><strong>{{ stats.total_volume }}</strong><small>Sesuai satuan dataset</small></article>
+    <article class="stat-card"><span class="stat-icon">∿</span><span class="stat-label">Rata-rata volume / TPS</span><strong>{{ stats.volume_rata }}</strong><small>Rata-rata seluruh data</small></article>
+    <article class="stat-card"><span class="stat-icon">◎</span><span class="stat-label">Koordinat perkiraan</span><strong>{{ stats.koordinat_perkiraan }}</strong><small>Perlu interpretasi</small></article>
+  </section>
+  {% endif %}
+
+  <div class="section-heading"><div><span class="eyebrow">WORKSPACE</span><h2>Ruang simulasi</h2></div><p>Atur parameter, jalankan perhitungan, lalu evaluasi hasil ketiga algoritma.</p></div>
+  <div class="workspace">
+    <aside class="control-panel">
+      <div class="panel-title"><div class="title-icon">⚙</div><div><h3>Pengaturan simulasi</h3><p>Atur kondisi operasional</p></div></div>
+      <form method="POST" action="/">
+        <div class="form-group"><label for="skenario">Skenario lalu lintas</label><select id="skenario" name="skenario"><option value="lancar" {% if nilai.skenario == 'lancar' %}selected{% endif %}>Lancar — kecepatan tertinggi</option><option value="normal" {% if nilai.skenario == 'normal' %}selected{% endif %}>Normal — kecepatan rata-rata</option><option value="padat" {% if nilai.skenario == 'padat' %}selected{% endif %}>Padat — kecepatan terendah</option></select><small>Kecepatan diambil dari data kejenuhan lalu lintas.</small></div>
+        <div class="form-group"><label>Bobot prioritas algoritma Greedy</label><div class="weight-row"><label for="w1">Jarak truk ke TPS <b>w1</b></label><input id="w1" name="w1" type="number" min="0" max="1" step="0.05" value="{{ nilai.w1 }}" required></div><div class="weight-row"><label for="w2">Volume sampah <b>w2</b></label><input id="w2" name="w2" type="number" min="0" max="1" step="0.05" value="{{ nilai.w2 }}" required></div><div class="weight-row"><label for="w3">Jarak TPS ke TPA <b>w3</b></label><input id="w3" name="w3" type="number" min="0" max="1" step="0.05" value="{{ nilai.w3 }}" required></div><small>Nilai setiap bobot 0–1. Minimal satu bobot harus lebih dari 0.</small></div>
+        <div class="form-group"><label for="kapasitas">Kapasitas truk</label><input id="kapasitas" name="kapasitas" type="number" min="1" value="{{ nilai.kapasitas }}" required><small>Satuan harus sama dengan volume pada dataset.</small></div>
+        <div class="form-group"><label for="iterasi">Iterasi Simulated Annealing</label><input id="iterasi" name="iterasi" type="number" min="1000" max="100000" step="1000" value="{{ nilai.iterasi }}" required><small>Rentang 1.000–100.000 iterasi.</small></div>
+        <button class="primary-button" type="submit">Jalankan optimasi <span>↗</span></button>
+      </form>
+      <div class="tip-box"><b>ⓘ Tentang bobot</b><p>Bobot yang lebih besar memberi pengaruh lebih kuat pada faktor tersebut ketika Greedy Skor memilih TPS berikutnya.</p></div>
+    </aside>
+
+    <main class="main-content">
+      {% if hasil %}
+      <div class="result-banner"><div><span class="eyebrow">SIMULATION COMPLETE</span><h2>Hasil perbandingan algoritma</h2><p>Skenario {{ hasil.skenario|capitalize }} · Kecepatan {{ hasil.kecepatan }} km/jam</p></div><span class="complete-badge">✓ Selesai</span></div>
+      <section class="content-card">
+        <div class="card-heading"><div><h3>Ringkasan performa</h3><p>Semua metode diuji menggunakan parameter yang sama.</p></div><span class="soft-tag">3 METODE</span></div>
+        <div class="table-wrap"><table><thead><tr><th>Algoritma</th><th>Total jarak</th><th>Jumlah truk</th><th>Waktu proses</th><th>Utilisasi</th><th>Validasi</th></tr></thead><tbody>
+        {% for row in hasil.perbandingan %}<tr><td><b>{{ row.metode }}</b>{% if row.metode == hasil.rekomendasi %}<span class="best-tag">JARAK TERENDAH</span>{% endif %}</td><td>{{ row.jarak }} km</td><td>{{ row.truk }}</td><td>{{ row.proses }} dtk</td><td>{{ row.utilisasi }}%</td><td>{% if row.terlayani and row.pelanggaran_kapasitas == 0 and row.pelanggaran_waktu == 0 %}<span class="valid">Valid</span>{% else %}<span class="invalid">Periksa</span>{% endif %}</td></tr>{% endfor %}
+        </tbody></table></div>
+        <div class="recommendation"><span class="recommend-icon">✦</span><div><b>Jarak terendah pada simulasi ini: {{ hasil.rekomendasi }}</b><p>Rekomendasi didasarkan pada total jarak dari satu kali simulasi. Evaluasi juga jumlah truk, waktu komputasi, utilisasi, dan validasi sebelum menentukan metode terbaik.</p></div></div>
+        <p class="footnote">Jarak merupakan estimasi Haversine dengan faktor jalan 1,3, bukan jarak navigasi jalan aktual. Waktu proses adalah durasi komputasi algoritma.</p>
+      </section>
+
+      <section class="content-card map-card">
+        <div class="card-heading"><div><h3>Peta rute pengangkutan</h3><p>Visualisasi jalur Pool → TPS → TPA untuk algoritma dengan total jarak terendah, yaitu {{ hasil.rekomendasi }}.</p></div><span class="soft-tag">FOLIUM MAP</span></div>
+        <div class="map-frame">{{ peta_html|safe }}</div>
+        <p class="footnote">Peta interaktif menggunakan Folium dan OpenStreetMap. Garis rute merupakan estimasi berdasarkan matriks jarak proyek, bukan navigasi jalan aktual.</p>
+      </section>
+
+      <section class="content-card"><div class="card-heading"><div><h3>Jadwal pengangkutan</h3><p>Menampilkan hingga 25 baris pertama untuk setiap algoritma.</p></div></div>
+      {% for item in hasil.detail %}<details class="schedule-details" {% if loop.first %}open{% endif %}><summary><span>{{ item.metode }}</span><small>{{ item.total_jadwal }} titik kunjungan · {{ item.jumlah_trip }} trip</small></summary><div class="table-wrap"><table class="schedule-table"><thead><tr><th>No.</th><th>Truk</th><th>Trip</th><th>Nama TPS</th><th>Jam tiba</th><th>Volume</th></tr></thead><tbody>{% for r in item.jadwal %}<tr><td>{{ loop.index }}</td><td>{{ r.truk }}</td><td>{{ r.trip }}</td><td>{{ r.tps }}</td><td>{{ r.jam_tiba }}</td><td>{{ r.volume }}</td></tr>{% endfor %}</tbody></table></div></details>{% endfor %}
+      </section>
+      {% else %}
+      <section class="empty-state"><div class="empty-art"><span>R</span><i>✦</i><b>↗</b></div><span class="eyebrow">YOUR DASHBOARD IS READY</span><h2>Siap mengoptimalkan rute?</h2><p>Atur parameter pada panel simulasi, kemudian tekan tombol <b>Jalankan optimasi</b>. Hasil perbandingan, rekomendasi, dan jadwal pengangkutan akan tampil di area ini.</p><div class="empty-points"><span>01 / Atur parameter</span><span>02 / Jalankan algoritma</span><span>03 / Evaluasi hasil</span></div></section>
+      {% endif %}
+    </main>
+  </div>
+
+  <section class="algorithm-section"><div class="section-heading"><div><span class="eyebrow">THE ALGORITHM</span><h2>Tiga pendekatan, satu tujuan.</h2></div><p>Ketiga algoritma dibandingkan pada data TPS dan batasan operasional yang sama.</p></div><div class="algorithm-grid">
+    <article class="algorithm-card"><span class="algorithm-number">01</span><span class="algorithm-type">LOCAL SEARCH</span><h3>Nearest Neighbor</h3><p>Memilih TPS yang paling dekat dari posisi truk saat ini. Sederhana dan cepat, tetapi keputusan lokal belum tentu menghasilkan total rute terpendek.</p><div class="algorithm-bottom"><b>Fokus utama</b><span>Kedekatan lokasi</span></div></article>
+    <article class="algorithm-card featured"><span class="algorithm-number">02</span><span class="algorithm-type">COMPOSITE SCORING</span><h3>Greedy Skor</h3><p>Menilai kandidat TPS dari gabungan jarak truk ke TPS, volume sampah, dan jarak TPS ke TPA. Prioritas diatur melalui bobot w1, w2, dan w3.</p><div class="algorithm-bottom"><b>Fokus utama</b><span>Prioritas multi-faktor</span></div></article>
+    <article class="algorithm-card"><span class="algorithm-number">03</span><span class="algorithm-type">METAHEURISTIC</span><h3>Simulated Annealing</h3><p>Memperbaiki solusi awal melalui perpindahan TPS. Terkadang menerima solusi yang lebih buruk agar pencarian tidak mudah terjebak pada optimum lokal.</p><div class="algorithm-bottom"><b>Fokus utama</b><span>Eksplorasi solusi</span></div></article>
+  </div><div class="comparison-note"><b>Cara membaca hasil</b><p>Jarak lebih kecil umumnya lebih baik, tetapi jangan menilai algoritma dari satu metrik saja. Bandingkan jumlah truk, waktu komputasi, utilisasi muatan, cakupan TPS, kapasitas, serta batas jam kerja.</p></div></section>
+  <footer class="footer"><span class="footer-brand">RUTEKITA</span><span>PROJECT DESIGN & ANALYSIS OF ALGORITHMS · KELOMPOK 5 SERANGKAI</span></footer>
+</div>
+</body>
+</html>
